@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{width:374px;margin:0;padding:20px;background:#f4f6fb;color:#192344;font:14px/1.45 system-ui}
+header{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:750;letter-spacing:-.6px}
+small{font-size:12px;color:#516078;letter-spacing:0;font-weight:500;margin-left:auto}
+section{margin:15px 0;padding:16px;background:white;border-radius:16px;border:1px solid #e1e6f0}
+h2{font-size:17px;margin:0 0 8px}p{margin:8px 0 12px}
+#state{font-size:13px;font-weight:600;color:#805000;overflow-wrap:anywhere}
+#state.ok{color:#067156}#state:before{content:'●';margin-right:6px}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;font:inherit;margin:0}
+code{font:12px monospace;user-select:all}
+button{border:none;background:#dfe6f2;color:#192344;border-radius:10px;font:600 13px system-ui;padding:12px;cursor:pointer}
+#yes,#enable{background:#192344;color:white;flex:1}
+footer{font-size:12px;color:#516078}
+#disable{background:none;color:#344a79;padding:8px 0 0}
+nav{display:flex;gap:8px}
+</style>
+<header><img src="icons/64.png" width="36" alt="">Авито MCP<small>Неофициальное</small></header>
+<div id="intro" hidden>
+<section><h2>Подключить MCP?</h2>
+По запросу клиента расширение читает поиск, объявления, профиль и открытый чат Авито. Ссылки, имена, адреса и сообщения передаются через локальный мост клиенту, который может отправлять их облачной модели.
+<p>Чтение происходит без повторного согласия. Отправку сообщений и правки вы подтверждаете отдельно.</p>
+<button id="enable">Разрешить и подключить</button></section>
+<footer>Нужны macOS, Node.js и локальный мост. Подключайте только доверенный клиент. Чтобы отказаться, закройте окно.</footer></div>
+<div id="main" hidden>
+<p id="state"></p>
+<section><h2 id="heading"></h2><pre id="details" dir="auto"></pre>
+<div id="setup" hidden><p>В папке локального моста на macOS выполните команду и откройте это окно снова.</p><code id="command"></code></div></section>
+<div id="actions" hidden><p id="warning"></p><nav><button id="no">Отменить</button><button id="yes"></button></nav></div>
+<footer>По запросу MCP-клиент получает данные объявлений и открытого чата Авито.<br><button id="disable">Отключить доступ</button></footer>
+</div><script src="popup.js"></script></html>

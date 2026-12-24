@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Авито MCP",
+  "version": "0.2.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzwWfUu2SrNGGmwZJQNSzdwSir6LsJImnZ2jCTHTjfzvllayJHYkrilpfnOtK7AlkFc1IgXa6CO8rgUFbyS9k4uLBAFnIs1jYg+XmHbjK4A1DD0AOwlH2n4TZh9suAbRxNZdVf2/P4RDcu1R2g+njW+lmYw634xhi01pM+zInBNs3cfgIKrTNWmoliSOlOBH4gXk1g05doYqbpeLluUrvxMgN/uCcXqvp8fWgeciIXE4HF9Gh9eAxs+lQ/LbSKzF8X7oSZj+In22z2E7jXahy1EuRo12nw/PYnOX7k7vxCDGQZD/1Y5dqqOF6qwLSE3fUpF6DXjZ7ftl5au8QZgyxCwIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "scripting",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.avito.ru/*",
+    "https://avito.ru/*"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Авито MCP",
+    "default_icon": {
+      "16": "icons/16.png",
+      "24": "icons/24.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "64": "icons/64.png",
+      "128": "icons/128.png"
+    }
+  },
+  "minimum_chrome_version": "106",
+  "description": "Ищите объявления и готовьте ответы в чатах с ИИ. Неофициальное расширение для macOS. Нужны MCP-клиент и локальный мост.",
+  "icons": {
+    "16": "icons/16.png",
+    "24": "icons/24.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "64": "icons/64.png",
+    "128": "icons/128.png"
+  }
+}
