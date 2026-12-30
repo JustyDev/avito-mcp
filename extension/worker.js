@@ -1,4 +1,4 @@
-import { page } from "./page.js";
+import { page, listingPage } from "./page.js";
 let ready = false,
   reason = "",
   port,
@@ -6,9 +6,11 @@ let ready = false,
   last,
   busy = false;
 let enabled = false;
-const loaded = chrome.storage.local.get("enabled").then(data => {
-  enabled = data.enabled === true;
-});
+const loaded = chrome.storage.local
+  .get(["enabled", "listingConsent"])
+  .then((data) => {
+    enabled = data.enabled === true && data.listingConsent === true;
+  });
 async function connect() {
   await loaded;
   if (!enabled) return;
@@ -51,6 +53,7 @@ function status() {
   }
   return {
     connected: ready,
+    extensionVersion: chrome.runtime.getManifest().version,
     reason,
     pending: pending
       ? { id: pending.id, preview: pending.preview, expires: pending.expires }
@@ -72,7 +75,14 @@ async function execute(tabId, method, args, approval) {
     target: approval
       ? { tabId, documentIds: [approval.documentId] }
       : { tabId },
-    func: page,
+    func: [
+      "listing_page",
+      "listing_scroll",
+      "prepare_listing",
+      "prepare_listing_click",
+    ].includes(method)
+      ? listingPage
+      : page,
     args: [method, args, approval?.preview || null],
   });
   if (!entry?.result || entry.result.error)
@@ -142,10 +152,52 @@ async function run(method, args) {
       throw Error("Нужна прямая ссылка на объявление Авито");
     return read("https://www.avito.ru" + url.pathname, method, args);
   }
+  if (method === "open_listing") {
+    if (pending || busy) throw Error("Сначала завершите предыдущий запрос");
+    let url = "https://www.avito.ru/additem";
+    if (args.mode === "edit") {
+      const target = new URL(args.url);
+      if (
+        !["https://www.avito.ru", "https://avito.ru"].includes(target.origin) ||
+        target.username ||
+        target.password ||
+        !/^\/(?:profile\/)?(?:(?:items?\/)?(?:edit|edit_item)\/\d+|items?\/\d+\/edit)\/?$/.test(
+          target.pathname,
+        )
+      )
+        throw Error(
+          "Нужна ссылка редактирования Авито с ID. Можно открыть форму вручную.",
+        );
+      url = target.origin + target.pathname;
+    } else if (args.mode !== "create" || args.url)
+      throw Error("Для создания укажите только mode=create");
+    await chrome.tabs.create({ url, active: true });
+    return {
+      url,
+      instruction: "Дождитесь загрузки и вызовите avito_listing_page",
+    };
+  }
   const tab = await active();
-  if (["current", "chat", "my_listings"].includes(method))
+  if (method === "listing_scroll" && (pending || busy))
+    throw Error("Сначала завершите предыдущий запрос");
+  if (
+    [
+      "listing_page",
+      "listing_scroll",
+      "current",
+      "chat",
+      "my_listings",
+    ].includes(method)
+  )
     return (await execute(tab.id, method, args)).result;
-  if (!["prepare_message", "prepare_edit"].includes(method))
+  if (
+    ![
+      "prepare_message",
+      "prepare_edit",
+      "prepare_listing",
+      "prepare_listing_click",
+    ].includes(method)
+  )
     throw Error("Неизвестный метод");
   if (pending || busy) throw Error("Сначала завершите предыдущий запрос");
   busy = true;
@@ -182,7 +234,7 @@ async function popup(msg) {
       ready = false;
       badge();
     }
-    await chrome.storage.local.set({ enabled });
+    await chrome.storage.local.set({ enabled, listingConsent: enabled });
     msg.action = "status";
   }
   if (!enabled) return { disabled: true };
